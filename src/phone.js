@@ -1,0 +1,3 @@
+import {CUSTOMERS,PRODUCTS,stored,marketGoal} from './market.js';
+export function contacts(s,people){return people.filter(p=>Object.hasOwn(CUSTOMERS,p.id)).map(p=>({name:CUSTOMERS[p.id].name,area:p.x<10?'West Bell Street':'East Bell Street',demand:s.demand[p.id],prices:Object.entries(CUSTOMERS[p.id].prices).map(([id,price])=>PRODUCTS[id].name+' $'+price).join(' / ')}));}
+export function messages(s,open){const lines=[{from:'MERCY MART',body:open?'Open until 20:00. Come stock up.':'Closed. Back at 08:00.'},{from:'SELF',body:marketGoal(s)}];if(s.upgrades.garage)lines.push({from:'GARAGE 04',body:'Shelf: '+stored(s)+'/24 items.'});if(s.crew.hired)lines.push({from:'LEN',body:s.crew.active?'Ready for the next shift.':'Paused until you say otherwise.'});return lines;}

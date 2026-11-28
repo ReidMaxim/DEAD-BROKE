@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 006 — The Crew
+# DEAD BROKE · Mission 007 — The Flip Phone
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -46,3 +46,6 @@ The clock starts at 08:00 and advances two game minutes per real second until 22
 
 ## The Crew
 Lease Garage 04 and enter it to access a 24-item shelf. Store or retrieve selected merchandise using the garage panel. Make one original zine for $3 in abstract material costs. Hire Len for $30; an active worker makes up to three zines when resting, costing $6 wages plus $3 per item, only if funds and space allow. Pause or resume at the garage. No offline production. Existing saves migrate automatically.
+
+## The Flip Phone
+Press P or PHONE to open a retro contact and messages interface. Contacts show current neighborhood, preferences, prices and remaining demand. Messages summarize shop hours, objectives and workshop status. The clock pauses while the phone is open. No remote purchases or sales.

@@ -8,6 +8,8 @@ const product=()=>document.querySelector('#product').value;
 import { START,advance,shopOpen,clockText,shade,scheduledPeople } from './routines.js';
 let minute=START;
 let people=scheduledPeople(OUTSIDE.landmarks,minute);
+import {contacts,messages} from './phone.js';
+let phoneTab='messages';
 const canvas = document.querySelector('#game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const placeLabel = document.querySelector('#place');
@@ -232,6 +234,7 @@ function checkPrompt(){
   }
 }
 function interact(){
+  if(!phone.hidden)return;
   if(inGarage){if(nearPoint(player,GARAGE.exit)){inGarage=false;indoors=false;player.x=4.5;player.y=13.65;camera={x:player.x,y:player.y};placeLabel.textContent='BELL STREET';}checkPrompt();return;}
   if(!indoors && nearPoint(player,OUTSIDE.door)){
     indoors=true;player.x=INSIDE.spawn.x;player.y=INSIDE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='APARTMENT 2B';statusLabel.textContent='Welcome home. Try the radio.';
@@ -244,9 +247,20 @@ function interact(){
   }else if(!indoors){const p=people.find(p=>nearPoint(player,p));if(p){if(p.id==='garage'&&ledger.upgrades.garage){inGarage=true;indoors=true;player.x=GARAGE.spawn.x;player.y=GARAGE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='GARAGE 04';checkPrompt();return;}let message=p.message;if(p.id==='mart'&&!shopOpen(minute)){message='Come back tomorrow. Open 08:00–20:00.';}else if(p.id==='mart'||Object.hasOwn(CUSTOMERS,p.id)){const result=transact(ledger,p.id==='mart'?'buy':'sell',product(),p.id);ledger=result.state;message=result.message;if(result.ok)updateLedger(true);}toastLabel.textContent=message;toastLabel.classList.add('on');toastTimer=2.4;}}
   checkPrompt();
 }
+const phone=document.querySelector('#phone'),phoneToggle=document.querySelector('#phone-toggle');
+function renderPhone(){
+ document.querySelector('#phone-time').textContent='DAY '+ledger.day+' / '+clockText(minute);
+ const content=document.querySelector('#phone-content');
+ const rows=phoneTab==='contacts'?contacts(ledger,people).map(p=>[p.name,p.area+' · '+p.demand+' purchases left',p.prices]):messages(ledger,shopOpen(minute)).map(p=>[p.from,p.body]);
+ content.replaceChildren(...rows.map(row=>{const a=document.createElement('article');row.forEach((line,i)=>{const el=document.createElement(i?'p':'strong');el.textContent=line;a.append(el);});return a;}));
+}
+function togglePhone(force){const open=force??phone.hidden;phone.hidden=!open;phoneToggle.setAttribute('aria-expanded',String(open));held.clear();if(open)renderPhone();else phoneToggle.blur();}
+phoneToggle.addEventListener('click',()=>togglePhone());
+document.querySelector('#phone-close').addEventListener('click',()=>togglePhone(false));
+for(const b of phone.querySelectorAll('[data-phone]'))b.addEventListener('click',()=>{phoneTab=b.dataset.phone;renderPhone();});
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;frames++;perfElapsed+=dt;
-  minute=advance(minute,dt);people=scheduledPeople(OUTSIDE.landmarks,minute);document.querySelector('#clock').textContent=clockText(minute);
+  if(phone.hidden)minute=advance(minute,dt);people=scheduledPeople(OUTSIDE.landmarks,minute);document.querySelector('#clock').textContent=clockText(minute);
   if(perfElapsed>=.6){const fps=frames/perfElapsed;perfLabel.textContent=`${Math.round(fps)} FPS · ${(1000/fps).toFixed(1)} ms`;frames=0;perfElapsed=0;}
   const dirs={x:0,y:0};
   if(held.has('w')||held.has('arrowup')||held.has('up'))dirs.y-=1;
@@ -266,6 +280,7 @@ function tick(now){
 }
 
 window.addEventListener('keydown',event=>{
+  if(event.key.toLowerCase()==='p'&&!event.repeat){togglePhone();return;}if(!phone.hidden){if(event.key==='Escape')togglePhone(false);return;}
   if(event.target instanceof HTMLSelectElement)return;
   const key=event.key.toLowerCase();if(moveKeys.has(key))event.preventDefault();
   held.add(key);if(key==='e'&&!event.repeat)interact();
@@ -274,7 +289,7 @@ window.addEventListener('keyup',event=>held.delete(event.key.toLowerCase()));
 window.addEventListener('blur',()=>held.clear());
 document.querySelectorAll('[data-dir]').forEach(button=>{
   const dir=button.dataset.dir;
-  const down=event=>{event.preventDefault();button.setPointerCapture?.(event.pointerId);button.classList.add('held');held.add(dir);};
+  const down=event=>{event.preventDefault();if(!phone.hidden)return;button.setPointerCapture?.(event.pointerId);button.classList.add('held');held.add(dir);};
   const up=event=>{event.preventDefault();button.classList.remove('held');held.delete(dir);};
   button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);button.addEventListener('pointercancel',up);button.addEventListener('lostpointercapture',up);
 });
