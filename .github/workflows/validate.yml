@@ -23,6 +23,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mission-001-browser-screenshots
+          name: mission-002-browser-screenshots
           path: screenshots/
           if-no-files-found: ignore
