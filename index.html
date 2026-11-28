@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#11120f">
-  <title>DEAD BROKE — Mission 001</title>
+  <title>DEAD BROKE — Mission 002</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="game-shell" aria-label="DEAD BROKE playable prototype">
     <canvas id="game" aria-label="Isometric city block game"></canvas>
     <header class="brand"><div class="eyebrow">A SMALL SLICE OF WEST MERCY</div><h1>DEAD <span>BROKE</span></h1><p>Everybody starts somewhere.</p></header>
-    <aside class="readout" aria-live="polite"><strong id="place">BELL STREET</strong><span id="status">Look around. Your place is the one with the busted light.</span><small id="perf">-- FPS · -- ms</small></aside>
+    <aside class="readout" aria-live="polite"><strong id="place">BELL STREET</strong><span id="status">Look around. Your place is the one with the busted light.</span><section class="ledger" aria-label="Cash and inventory"><strong id="cash">$20</strong><span id="stock">MIX DISCS 0/6</span><small id="goal">First $50</small><small id="save-state"></small></section><small id="perf">-- FPS · -- ms</small></aside>
     <div id="prompt" class="prompt" hidden></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <nav class="touch-controls" aria-label="Touch movement controls">
@@ -21,7 +21,7 @@
       </div>
       <button id="touch-action" class="action" aria-label="Interact">E<br><small>ACT</small></button>
     </nav>
-    <footer>WASD / ARROWS TO MOVE <b>·</b> E TO INTERACT <b>·</b> EXPLORE BELL STREET</footer>
+    <footer>WASD / ARROWS TO MOVE <b>·</b> E TO INTERACT <b>·</b> MAKE YOUR FIRST $50</footer>
   </main>
   <script type="module" src="src/game.js"></script>
 </body>
