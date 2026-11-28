@@ -1,7 +1,7 @@
-import { WORLD, OUTSIDE, INSIDE, movePlayer, nearPoint } from './world.js';
+import { WORLD, OUTSIDE, INSIDE, GARAGE, movePlayer, nearPoint } from './world.js';
 
 import { load } from './economy.js';
-import { PRODUCTS,CUSTOMERS,count,readMarket,writeMarket,transact,marketGoal } from './market.js';
+import { PRODUCTS,CUSTOMERS,UPGRADES,capacity,count,readMarket,writeMarket,transact,marketGoal } from './market.js';
 let storage;try{storage=window.localStorage;}catch{}
 let ledger=readMarket(storage,load(storage));
 const product=()=>document.querySelector('#product').value;
@@ -15,6 +15,7 @@ const toastLabel = document.querySelector('#toast');
 const held = new Set();
 const player = { ...OUTSIDE.spawn, radius: 0.22, facing: 1 };
 let indoors = false;
+let inGarage=false;
 let walking=false; let stride=0;
 let camera = { x: player.x, y: player.y };
 let scale = 38;
@@ -27,7 +28,8 @@ const rand = n => { const x = Math.sin(n * 127.1 + 41.7) * 43758.5453; return x 
 
 function updateLedger(persist=false){
  document.querySelector('#cash').textContent='$'+ledger.cash;
- document.querySelector('#stock').textContent='BAG '+count(ledger)+'/6 · CD '+ledger.bag.disc+' / PATCH '+ledger.bag.patch+' / ZINE '+ledger.bag.zine;
+ document.querySelector('#stock').textContent='BAG '+count(ledger)+'/'+capacity(ledger)+' · CD '+ledger.bag.disc+' / PATCH '+ledger.bag.patch+' / ZINE '+ledger.bag.zine;
+ document.querySelector('#property').textContent=ledger.upgrades.garage?'APT 2B + GARAGE 04':'APARTMENT 2B';
  document.querySelector('#day').textContent='DAY '+ledger.day;
  document.querySelector('#goal').textContent=marketGoal(ledger);
  document.querySelector('#save-state').textContent=persist?(writeMarket(storage,ledger)?'SAVED':'SESSION ONLY'):'';
@@ -69,7 +71,7 @@ function textAt(text,x,y,z,color='#e5dfc8',size=10) {
 
 function drawWorld() {
   ctx.fillStyle=indoors?'#322f28':'#586052';ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(indoors) drawInterior(); else drawStreet();
+  if(inGarage) drawGarage();else if(indoors) drawInterior(); else drawStreet();
   drawPlayer();
 }
 function drawStreet() {
@@ -108,7 +110,7 @@ function drawStreet() {
   isoBox(2.1,14,4.8,3.2,0,1.7,'#666960','#686153','#474b43');
   isoBox(3.15,13.94,2.7,.1,.05,1.38,'#979384','#77766a','#6b6d61');
   for(let i=0;i<6;i++)floorTile(3.2+i*.43,13.77,.38,.08,'#8d897b');
-  textAt('GARAGE 04 / FOR RENT',4.5,13.65,1.9,'#e4d4ae',8);
+  textAt(ledger.upgrades.garage?'GARAGE 04 / LEASED':'GARAGE 04 / FOR RENT',4.5,13.65,1.9,'#e4d4ae',8);
   isoBox(9.1,11.5,1.1,.45,0,.4,'#8b7250','#65573e','#514737');
   isoBox(11.7,6.5,.45,.45,0,1.45,'#65807a','#435854','#354642');
   textAt('25¢',11.92,6.96,1.52,'#c7ec57',8);
@@ -137,8 +139,9 @@ function drawInterior() {
   isoBox(8.75,0,.25,8,0,1.1,'#8d826a','#6e634e','#575445');
   isoBox(0,0,9,.25,0,.72,'#706750','#58533f','#4b493b');
   // Unmade mattress, thrift-store table and radio with stacked primitive silhouettes.
-  isoBox(1.1,1.35,2.2,1.55,0,.42,'#756c59','#4f4e43','#44483d');
-  isoBox(1.27,1.48,1.9,1.3,.42,.13,'#b4a98a','#817a67','#666553');
+  if(ledger.upgrades.bed)isoBox(1.1,1.35,2.2,1.55,0,.28,'#7a553c','#59432e','#493528');
+  isoBox(1.1,1.35,2.2,1.55,ledger.upgrades.bed?.28:0,.42,'#756c59','#4f4e43','#44483d');
+  isoBox(1.27,1.48,1.9,1.3,ledger.upgrades.bed?.70:.42,.13,'#b4a98a','#817a67','#666553');
   isoBox(5.8,4.25,1.25,.8,0,.7,'#76543e','#563f32','#44362e');
   isoBox(5.65,4.42,.72,.46,.72,.4,'#383d36','#252d29','#202723');
   textAt('RADIO',6.02,4.65,1.18,'#c7ec57',6);
@@ -165,8 +168,31 @@ function drawPlayer() {
   isoBox(x-.18,y-.15,.36,.29,.89+bob,.09,'#313932','#252c26','#1b241e');
 }
 
-function currentWorld(){return indoors?INSIDE:OUTSIDE;}
+function currentWorld(){return inGarage?GARAGE:indoors?INSIDE:OUTSIDE;}
+function availableUpgrade(){
+ if(inGarage)return null;
+ if(indoors)return !ledger.upgrades.bed&&nearPoint(player,{x:3.6,y:2.2,radius:.9})?'bed':null;
+ const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));
+ return p?.id==='mart'&&!ledger.upgrades.bag?'bag':p?.id==='garage'&&!ledger.upgrades.garage?'garage':null;
+}
+function drawGarage(){
+ floorTile(0,0,9,8,'#66645c');
+ for(let i=0;i<9;i++)floorTile(i,0,.035,8,'#514f49');
+ isoBox(0,0,9,.25,0,1.4,'#858477','#66665d','#50544e');
+ isoBox(0,0,.25,8,0,1.4,'#858477','#66665d','#50544e');
+ isoBox(8.75,0,.25,8,0,1.4,'#858477','#66665d','#50544e');
+ isoBox(1,1,2,.7,0,.8,'#877558','#61523d','#4d4437');
+ isoBox(6.5,1,1.4,1.2,0,.8,'#756e59','#554f43','#494537');
+ textAt('YOUR FIRST WORKSPACE',4.5,2,1.4,'#c7ec57',10);
+}
+const upgradeButton=document.querySelector('#upgrade');
+upgradeButton.addEventListener('click',()=>{const id=availableUpgrade();if(!id)return;const result=transact(ledger,'upgrade',id);ledger=result.state;if(result.ok)updateLedger(true);toastLabel.textContent=result.message;toastLabel.classList.add('on');toastTimer=2.4;upgradeButton.blur();checkPrompt();});
 function checkPrompt(){
+ const id=availableUpgrade();
+ upgradeButton.hidden=!id;
+ if(id){const u=UPGRADES[id];upgradeButton.textContent=u.name+' $'+u.cost;upgradeButton.disabled=ledger.cash<u.cost;}
+ if(inGarage){promptLabel.hidden=!nearPoint(player,GARAGE.exit);promptLabel.textContent='E · LEAVE GARAGE';statusLabel.textContent='Your first workspace. Equipment comes next.';return;}
+
   if(!indoors && nearPoint(player,OUTSIDE.door)){
     promptLabel.innerHTML='<kbd>E</kbd> · GO UP TO YOUR APARTMENT';promptLabel.hidden=false;statusLabel.textContent='The buzzer is held together with tape.';
   }else if(indoors && nearPoint(player,INSIDE.exit)){
@@ -176,12 +202,13 @@ function checkPrompt(){
   }else if(indoors && nearPoint(player,INSIDE.object)){
     promptLabel.innerHTML='<kbd>E</kbd> · CHECK THE RADIO';promptLabel.hidden=false;statusLabel.textContent='It still gets one station. Mostly weather.';
   }else if(!indoors && OUTSIDE.landmarks.some(p=>nearPoint(player,p))){
-    const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));const item=product();promptLabel.textContent=p.id==='mart'?'E · BUY '+PRODUCTS[item].name+' ($'+PRODUCTS[item].cost+' each)':Object.hasOwn(CUSTOMERS,p.id)?'E · SELL '+PRODUCTS[item].name+' ($'+CUSTOMERS[p.id].prices[item]+') · '+ledger.demand[p.id]+' left':'E · CHECK '+p.name;promptLabel.hidden=false;statusLabel.textContent=p.message;
+    const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));const item=product();promptLabel.textContent=p.id==='garage'&&ledger.upgrades.garage?'E · ENTER GARAGE':p.id==='mart'?'E · BUY '+PRODUCTS[item].name+' ($'+PRODUCTS[item].cost+' each)':Object.hasOwn(CUSTOMERS,p.id)?'E · SELL '+PRODUCTS[item].name+' ($'+CUSTOMERS[p.id].prices[item]+') · '+ledger.demand[p.id]+' left':'E · CHECK '+p.name;promptLabel.hidden=false;statusLabel.textContent=p.message;
   }else{
     promptLabel.hidden=true;statusLabel.textContent=indoors?'A roof, four walls, and a radio that owes you nothing.':'Look around. Your place is the one with the busted light.';
   }
 }
 function interact(){
+  if(inGarage){if(nearPoint(player,GARAGE.exit)){inGarage=false;indoors=false;player.x=4.5;player.y=13.65;camera={x:player.x,y:player.y};placeLabel.textContent='BELL STREET';}checkPrompt();return;}
   if(!indoors && nearPoint(player,OUTSIDE.door)){
     indoors=true;player.x=INSIDE.spawn.x;player.y=INSIDE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='APARTMENT 2B';statusLabel.textContent='Welcome home. Try the radio.';
   }else if(indoors && nearPoint(player,INSIDE.exit)){
@@ -190,7 +217,7 @@ function interact(){
     const result=transact(ledger,'rest');ledger=result.state;if(result.ok)updateLedger(true);toastLabel.textContent=result.message;toastLabel.classList.add('on');toastTimer=2.4;
   }else if(indoors && nearPoint(player,INSIDE.object)){
     toastLabel.textContent='Static. Then a forecast for somewhere with a better roof.';toastLabel.classList.add('on');toastTimer=2.4;
-  }else if(!indoors){const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));if(p){let message=p.message;if(p.id==='mart'||Object.hasOwn(CUSTOMERS,p.id)){const result=transact(ledger,p.id==='mart'?'buy':'sell',product(),p.id);ledger=result.state;message=result.message;if(result.ok)updateLedger(true);}toastLabel.textContent=message;toastLabel.classList.add('on');toastTimer=2.4;}}
+  }else if(!indoors){const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));if(p){if(p.id==='garage'&&ledger.upgrades.garage){inGarage=true;indoors=true;player.x=GARAGE.spawn.x;player.y=GARAGE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='GARAGE 04';checkPrompt();return;}let message=p.message;if(p.id==='mart'||Object.hasOwn(CUSTOMERS,p.id)){const result=transact(ledger,p.id==='mart'?'buy':'sell',product(),p.id);ledger=result.state;message=result.message;if(result.ok)updateLedger(true);}toastLabel.textContent=message;toastLabel.classList.add('on');toastTimer=2.4;}}
   checkPrompt();
 }
 function tick(now){
