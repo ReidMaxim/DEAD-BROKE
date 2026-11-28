@@ -18,6 +18,8 @@ const promptLabel = document.querySelector('#prompt');
 const perfLabel = document.querySelector('#perf');
 const toastLabel = document.querySelector('#toast');
 const held = new Set();
+let analog={x:0,y:0};
+const mobileView=matchMedia('(max-width:700px),(pointer:coarse)');
 const player = { ...OUTSIDE.spawn, radius: 0.22, facing: 1 };
 let indoors = false;
 let inGarage=false;
@@ -45,7 +47,7 @@ function resize() {
   const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
   const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  scale = Math.max(19, Math.min(46, Math.min(w / (w<650?15:23), h / 17)));
+  scale = mobileView.matches?Math.max(23,Math.min(54,Math.min(w/12,h/16))):Math.max(19, Math.min(46, Math.min(w / 23, h / 17)));
   ctx.imageSmoothingEnabled = false;
 }
 window.addEventListener('resize', resize);
@@ -53,7 +55,7 @@ resize();
 
 function project(x, y, z = 0) {
   return [canvas.width / 2 + ((x - camera.x) - (y - camera.y)) * scale * 0.72,
-    canvas.height * 0.55 + ((x - camera.x) + (y - camera.y)) * scale * 0.39 - z * scale * 0.76];
+    canvas.height * (mobileView.matches?.49:.55) + ((x - camera.x) + (y - camera.y)) * scale * 0.39 - z * scale * 0.76];
 }
 function poly(points, fill, stroke = null, lineWidth = 1) {
   ctx.beginPath();
@@ -265,7 +267,7 @@ function renderPhone(){
  const rows=phoneTab==='contacts'?contacts(ledger,people).map(p=>[p.name,p.area+' · '+p.demand+' purchases left',p.prices]):messages(ledger,shopOpen(minute)).map(p=>[p.from,p.body]);
  content.replaceChildren(...rows.map(row=>{const a=document.createElement('article');row.forEach((line,i)=>{const el=document.createElement(i?'p':'strong');el.textContent=line;a.append(el);});return a;}));
 }
-function togglePhone(force){const open=force??phone.hidden;phone.hidden=!open;phoneToggle.setAttribute('aria-expanded',String(open));held.clear();if(open)renderPhone();else phoneToggle.blur();}
+function togglePhone(force){const open=force??phone.hidden;phone.hidden=!open;phoneToggle.setAttribute('aria-expanded',String(open));clearInput();if(open)renderPhone();else phoneToggle.blur();}
 phoneToggle.addEventListener('click',()=>togglePhone());
 document.querySelector('#phone-close').addEventListener('click',()=>togglePhone(false));
 for(const b of phone.querySelectorAll('[data-phone]'))b.addEventListener('click',()=>{phoneTab=b.dataset.phone;renderPhone();});
@@ -278,7 +280,8 @@ function tick(now){
   if(held.has('s')||held.has('arrowdown')||held.has('down'))dirs.y+=1;
   if(held.has('a')||held.has('arrowleft')||held.has('left'))dirs.x-=1;
   if(held.has('d')||held.has('arrowright')||held.has('right'))dirs.x+=1;
-  const norm=Math.hypot(dirs.x,dirs.y)||1;const speed=3.25*dt;
+  if(phone.hidden){dirs.x+=analog.x;dirs.y+=analog.y;}else{dirs.x=0;dirs.y=0;}
+  const norm=Math.max(1,Math.hypot(dirs.x,dirs.y));const speed=3.25*dt;
   if(dirs.x)player.facing=Math.sign(dirs.x);
   const px=player.x,py=player.y;
   movePlayer(player,dirs.x/norm*speed,dirs.y/norm*speed,currentWorld());
@@ -297,7 +300,15 @@ window.addEventListener('keydown',event=>{
   held.add(key);if(key==='e'&&!event.repeat)interact();
 });
 window.addEventListener('keyup',event=>held.delete(event.key.toLowerCase()));
-window.addEventListener('blur',()=>held.clear());
+const joystick=document.querySelector('#joystick'),stick=document.querySelector('#stick'),pad=document.querySelector('.pad'),mode=document.querySelector('#move-mode');
+let pointer=null;
+function clearInput(){held.clear();analog={x:0,y:0};pointer=null;stick.style.transform='';pad.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
+function steer(event){const rect=joystick.getBoundingClientRect(),r=rect.width*.35;let x=(event.clientX-rect.left-rect.width/2)/r,y=(event.clientY-rect.top-rect.height/2)/r;const len=Math.max(1,Math.hypot(x,y));x/=len;y/=len;stick.style.transform='translate('+x*r+'px,'+y*r+'px)';if(Math.hypot(x,y)<.12){analog={x:0,y:0};return;}const k=Math.SQRT1_2;analog={x:(x+y)*k,y:(y-x)*k};}
+joystick.addEventListener('pointerdown',e=>{if(pointer!==null||!phone.hidden)return;e.preventDefault();pointer=e.pointerId;joystick.setPointerCapture(e.pointerId);steer(e);});
+joystick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)steer(e);});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(type,e=>{if(e.pointerId===pointer)clearInput();});
+mode.addEventListener('click',()=>{clearInput();joystick.hidden=!joystick.hidden;pad.hidden=!joystick.hidden;mode.textContent=joystick.hidden?'JOYSTICK':'D-PAD';mode.blur();});
+window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput();});
 document.querySelectorAll('[data-dir]').forEach(button=>{
   const dir=button.dataset.dir;
   const down=event=>{event.preventDefault();if(!phone.hidden)return;button.setPointerCapture?.(event.pointerId);button.classList.add('held');held.add(dir);};
