@@ -24,7 +24,13 @@ const moveKeys = new Set(['w','a','s','d','arrowup','arrowleft','arrowdown','arr
 const rand = n => { const x = Math.sin(n * 127.1 + 41.7) * 43758.5453; return x - Math.floor(x); };
 
 function updateLedger(persist=false){
-  document.querySelector('#cash').textContent='
+  document.querySelector('#cash').textContent='$'+ledger.cash;
+  document.querySelector('#stock').textContent='MIX DISCS '+ledger.stock+'/'+RULES.capacity;
+  document.querySelector('#goal').textContent=objective(ledger);
+  document.querySelector('#save-state').textContent=persist?(save(storage,ledger)?'SAVED':'SESSION ONLY'):'';
+}
+updateLedger();
+function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
   const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
