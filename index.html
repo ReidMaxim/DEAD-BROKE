@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#11120f">
+  <title>DEAD BROKE — Mission 000</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="DEAD BROKE playable prototype">
+    <canvas id="game" aria-label="Isometric city block game"></canvas>
+    <header class="brand"><div class="eyebrow">A SMALL SLICE OF WEST MERCY</div><h1>DEAD <span>BROKE</span></h1><p>Everybody starts somewhere.</p></header>
+    <aside class="readout" aria-live="polite"><strong id="place">BELL STREET</strong><span id="status">Look around. Your place is the one with the busted light.</span><small id="perf">-- FPS · -- ms</small></aside>
+    <div id="prompt" class="prompt" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <nav class="touch-controls" aria-label="Touch movement controls">
+      <div class="pad">
+        <button data-dir="up" aria-label="Move up">▲</button>
+        <div><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div>
+      </div>
+      <button id="touch-action" class="action" aria-label="Interact">E<br><small>ACT</small></button>
+    </nav>
+    <footer>WASD / ARROWS TO MOVE <b>·</b> E TO INTERACT <b>·</b> WALK TOWARD THE FRONT DOOR</footer>
+  </main>
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
