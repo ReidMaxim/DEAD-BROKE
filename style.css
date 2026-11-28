@@ -7,3 +7,5 @@
 .ledger select{pointer-events:auto;width:100%;min-height:30px;color:var(--paper);background:#22261e;border:1px solid #797f65;font:11px ui-monospace,monospace}.ledger label{font-size:9px;color:#b3b9a5}.ledger #stock{white-space:normal;line-height:1.4}.ledger #day{color:var(--acid)}
 
 #upgrade{pointer-events:auto;background:#252c21;color:var(--acid);border:1px solid #8c9f54;min-height:36px;font:11px monospace;padding:5px}#upgrade:disabled{opacity:.6}#property{color:#bdb69c}[hidden]{display:none!important}
+
+#workshop{display:grid;gap:4px;pointer-events:auto}#workshop button{background:#252c21;color:var(--paper);border:1px solid #8c9f54;min-height:30px;font:10px monospace;padding:4px}#workshop button:disabled{opacity:.5}#shelf,#crew-status{line-height:1.35;color:var(--acid)}
