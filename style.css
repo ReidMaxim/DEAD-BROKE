@@ -5,3 +5,5 @@
 .ledger{border-top:1px solid #c7ec5744;padding-top:6px;display:grid;gap:4px}.ledger #cash{font-size:24px;color:var(--acid);letter-spacing:0}.ledger #stock{font-size:10px;display:block}.ledger #goal{font-size:10px;color:var(--paper);line-height:1.3}.ledger #save-state{color:#b3b9a5}.readout{width:min(270px,42vw)}@media(max-width:700px),(pointer:coarse){.readout{width:135px;padding:7px;gap:3px}.ledger #cash{font-size:20px}.ledger #goal{font-size:9px}.ledger #stock{font-size:9px}}
 
 .ledger select{pointer-events:auto;width:100%;min-height:30px;color:var(--paper);background:#22261e;border:1px solid #797f65;font:11px ui-monospace,monospace}.ledger label{font-size:9px;color:#b3b9a5}.ledger #stock{white-space:normal;line-height:1.4}.ledger #day{color:var(--acid)}
+
+#upgrade{pointer-events:auto;background:#252c21;color:var(--acid);border:1px solid #8c9f54;min-height:36px;font:11px monospace;padding:5px}#upgrade:disabled{opacity:.6}#property{color:#bdb69c}[hidden]{display:none!important}
