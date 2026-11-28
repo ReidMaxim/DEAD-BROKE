@@ -22,6 +22,25 @@ try {
     await page.screenshot({path:'screenshots/'+name+'-phone.png'});
     await page.locator('#phone-close').click();
     assert.equal(await page.locator('#phone').isVisible(),false);
+    if(touch){
+      const joystick=page.locator('#joystick'),rect=await joystick.boundingBox();
+      assert.ok(await joystick.isVisible());
+      const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+      const before=await page.locator('#game').getAttribute('data-x');
+      await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+rect.width*.35,y);
+      await page.waitForFunction(v=>Number(document.querySelector('#game').dataset.x)>Number(v)+.3,before);
+      await page.mouse.up();
+      const pos=await page.locator('#game').getAttribute('data-x');
+      await page.waitForTimeout(250);
+      assert.ok(Math.abs(Number(await page.locator('#game').getAttribute('data-x'))-Number(pos))<.15);
+      await page.reload();
+      await page.waitForFunction(()=>document.querySelector('#game').dataset.x!==undefined);
+      await page.locator('#move-mode').click();
+      assert.ok(await page.locator('.pad').isVisible());
+      const up=await page.locator('[data-dir="up"]').boundingBox(),down=await page.locator('[data-dir="down"]').boundingBox();
+      assert.ok(Math.abs(up.x+up.width/2-down.x-down.width/2)<2);
+      await page.screenshot({path:'screenshots/mobile-dpad.png'});
+    }
     const move=async(dir,until)=>{
       if(touch){const b=page.locator('[data-dir="'+dir+'"]');const p=await b.boundingBox();await page.mouse.move(p.x+p.width/2,p.y+p.height/2);await page.mouse.down();}
       else await page.keyboard.down({up:'w',down:'s',left:'a',right:'d'}[dir]);

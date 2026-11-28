@@ -5,7 +5,7 @@
 ## Play locally
 Run `npm run serve` (Python 3 required), then open http://localhost:4173. No paid API, account, backend or runtime dependencies.
 
-- WASD / arrows or touch pad: movement. E / ACT: interact. P / PHONE: contacts and messages; Esc closes phone.
+- WASD / arrows on desktop; screen-relative analog joystick by default on touch. Switch to the centered world-axis D-pad with the control toggle. E / ACT: interact. P / PHONE: contacts and messages; Esc closes phone.
 - Start with $20. Select merchandise in the HUD; Mercy Mart sells up to three per interaction between 08:00 and 20:00.
 - Jay prefers mix discs ($5 cost / $8 sale); Nia prefers band patches ($4 / $7); Mo prefers street zines ($3 / $6). Each customer buys up to three items daily.
 - Rest beside your apartment mattress to refresh demand; unsold stock carries forward. Phone contacts show neighborhood and demand. The clock stops at 22:00.
@@ -25,3 +25,6 @@ The MIT-licensed [sprite-stack-engine](https://github.com/loktar00/sprite-stack-
 
 ## Release status
 Pre-alpha candidate only; owner playtest and explicit deployment approval required. No public deployment is implied by this branch.
+
+## Pocket Edition
+Compact mobile HUD, safe-area-aware controls, enlarged action button and tighter camera framing. Joystick supports continuous directions with a dead zone; input resets on release, cancel, focus loss and phone opening. Real iPhone usability and performance still need owner review.
