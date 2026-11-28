@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 005 — Familiar Faces
+# DEAD BROKE · Mission 006 — The Crew
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -43,3 +43,6 @@ Buy a $35 duffel at Mercy Mart (12 slots), a $45 bed beside your mattress, or a 
 
 ## Familiar Faces
 The clock starts at 08:00 and advances two game minutes per real second until 22:00. Jay, Nia and Mo walk between morning and midday hangouts and return in the evening. Mercy Mart operates 08:00–20:00; outside darkens after 18:00. Rest at the apartment to start a new day and refresh customer demand even with stock remaining. Cash, inventory, upgrades and day count persist; time of day resets on reload. NPC routes are scripted, not general pathfinding.
+
+## The Crew
+Lease Garage 04 and enter it to access a 24-item shelf. Store or retrieve selected merchandise using the garage panel. Make one original zine for $3 in abstract material costs. Hire Len for $30; an active worker makes up to three zines when resting, costing $6 wages plus $3 per item, only if funds and space allow. Pause or resume at the garage. No offline production. Existing saves migrate automatically.

@@ -1,7 +1,7 @@
 import { WORLD, OUTSIDE, INSIDE, GARAGE, movePlayer, nearPoint } from './world.js';
 
 import { load } from './economy.js';
-import { PRODUCTS,CUSTOMERS,UPGRADES,capacity,count,readMarket,writeMarket,transact,marketGoal } from './market.js';
+import { PRODUCTS,CUSTOMERS,UPGRADES,WORKSHOP,stored,capacity,count,readMarket,writeMarket,transact,marketGoal } from './market.js';
 let storage;try{storage=window.localStorage;}catch{}
 let ledger=readMarket(storage,load(storage));
 const product=()=>document.querySelector('#product').value;
@@ -187,15 +187,35 @@ function drawGarage(){
  isoBox(8.75,0,.25,8,0,1.4,'#858477','#66665d','#50544e');
  isoBox(1,1,2,.7,0,.8,'#877558','#61523d','#4d4437');
  isoBox(6.5,1,1.4,1.2,0,.8,'#756e59','#554f43','#494537');
- textAt('YOUR FIRST WORKSPACE',4.5,2,1.4,'#c7ec57',10);
+ textAt('WORKSTATION',2,1.7,1.1,'#c7ec57',9);
+ textAt('STORAGE '+stored(ledger)+'/24',7.2,2.2,1.1,'#c7ec57',9);
+ if(ledger.crew.hired){isoBox(3.3,1.4,.4,.3,0,.65,'#9d865f','#6e654b','#504a39');isoBox(3.36,1.43,.26,.23,.65,.24,'#b88b66','#926b4f','#75543c');textAt('LEN',3.5,1.55,1.2,'#c7ec57',9);}
 }
 const upgradeButton=document.querySelector('#upgrade');
 upgradeButton.addEventListener('click',()=>{const id=availableUpgrade();if(!id)return;const result=transact(ledger,'upgrade',id);ledger=result.state;if(result.ok)updateLedger(true);toastLabel.textContent=result.message;toastLabel.classList.add('on');toastTimer=2.4;upgradeButton.blur();checkPrompt();});
+const workshop=document.querySelector('#workshop');
+for(const button of workshop.querySelectorAll('button')){
+ button.addEventListener('click',()=>{
+ if(!inGarage)return;
+ const action=button.dataset.work;
+ const result=transact(ledger,action,action==='craft'?'zine':product());
+ ledger=result.state;if(result.ok)updateLedger(true);
+ toastLabel.textContent=result.message;toastLabel.classList.add('on');toastTimer=2.4;button.blur();checkPrompt();
+ });
+}
+function refreshWorkshop(){
+ workshop.hidden=!inGarage;if(!inGarage)return;
+ document.querySelector('#shelf').textContent='SHELF '+stored(ledger)+'/'+WORKSHOP.storage+' · CD '+ledger.crew.stock.disc+' / PATCH '+ledger.crew.stock.patch+' / ZINE '+ledger.crew.stock.zine;
+ document.querySelector('#crew-status').textContent=ledger.crew.hired?(ledger.crew.active?'LEN ACTIVE · $6 per productive day':'LEN PAUSED'):'NO EMPLOYEE';
+ workshop.querySelector('[data-work="hire"]').hidden=ledger.crew.hired;
+ workshop.querySelector('[data-work="shift"]').hidden=!ledger.crew.hired;
+}
 function checkPrompt(){
+ refreshWorkshop();
  const id=availableUpgrade();
  upgradeButton.hidden=!id;
  if(id){const u=UPGRADES[id];upgradeButton.textContent=u.name+' $'+u.cost;upgradeButton.disabled=ledger.cash<u.cost;}
- if(inGarage){promptLabel.hidden=!nearPoint(player,GARAGE.exit);promptLabel.textContent='E · LEAVE GARAGE';statusLabel.textContent='Your first workspace. Equipment comes next.';return;}
+ if(inGarage){promptLabel.hidden=!nearPoint(player,GARAGE.exit);promptLabel.textContent='E · LEAVE GARAGE';statusLabel.textContent='Store or retrieve selected goods, make zines, or manage Len.';return;}
 
   if(!indoors && nearPoint(player,OUTSIDE.door)){
     promptLabel.innerHTML='<kbd>E</kbd> · GO UP TO YOUR APARTMENT';promptLabel.hidden=false;statusLabel.textContent='The buzzer is held together with tape.';
