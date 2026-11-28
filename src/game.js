@@ -79,6 +79,8 @@ function drawWorld() {
   if(inGarage) drawGarage();else if(indoors) drawInterior(); else drawStreet();
   drawPlayer();
   if(!indoors){ctx.fillStyle='rgba(17,24,58,'+shade(minute)+')';ctx.fillRect(0,0,canvas.width,canvas.height);}
+  // Subtle screen-space vignette, no external textures.
+  const v=ctx.createRadialGradient(canvas.width*.5,canvas.height*.53,Math.min(canvas.width,canvas.height)*.28,canvas.width*.5,canvas.height*.53,Math.max(canvas.width,canvas.height)*.73);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(19,16,12,.30)');ctx.fillStyle=v;ctx.fillRect(0,0,canvas.width,canvas.height);
 }
 function drawStreet() {
   const roads=[['#50554b',0,0,WORLD.width,WORLD.height],['#363a35',0,7.45,WORLD.width,3.5]];
@@ -92,6 +94,10 @@ function drawStreet() {
   for(let i=0;i<12;i++){const x=rand(i+2)*20,y=rand(i+27)*18;poly([[x,y],[x+.08,y-.05],[x+.5,y+.12],[x+.44,y+.18]],'#292d29');}
   for(let i=0;i<20;i++){floorTile(i,6.75,.97,.65,i%2?'#77776b':'#818074');floorTile(i,11.1,.97,.34,'#76766b');}
   for(let i=0;i<6;i++)floorTile(10.6+i*.22,7.55,.12,3.2,'#a4a191');
+  // Original worn asphalt, drain grates and faded parking lines.
+  for(let i=0;i<30;i++){const x=rand(70+i)*20,y=7.55+rand(120+i)*3.1;floorTile(x,y,.10+rand(i)*.23,.04,'#53534c');}
+  for(const x of [1.4,18.5])for(let i=0;i<5;i++)floorTile(x,7.1+i*.045,.42,.02,'#292d29');
+  for(let i=0;i<5;i++)floorTile(13.2+i*.78,16.85,.035,.72,'#898371');
   // Soft building shadows
   isoBox(2.2,2.1,5.1,4.1,0,.12,'#454139','#393b35','#30332e');
   isoBox(2.2,2.1,5.1,4.1,.12,2.1,'#9a775d','#715743','#564839');
@@ -102,11 +108,13 @@ function drawStreet() {
   isoBox(2.45,2.35,1.1,1.1,2.22,.35,'#525850','#40463e','#343b34');
   // A broad amber entry panel on the south-facing wall guides the player toward the apartment.
   isoBox(4.35,6.13,1.05,.13,.06,1.75,'#b47a4f','#754d38','#3c342b');
-  textAt('ROOMS',4.85,2.15,2.2,'#e1d6b6',9);textAt('NO CREDIT',4.85,2.15,1.75,'#c7ec57',7);
+  isoBox(4.15,6.24,1.5,.22,1.86,.16,'#78633d','#514631','#443b2b');
+  textAt('ROOMS',4.85,6.38,2.04,'#e1d6b6',10);textAt('NO CREDIT',4.85,6.40,1.85,'#c7ec57',7);
   isoBox(12.5,2.4,4.8,3.7,0,.12,'#44453e','#343834','#30352f');
   isoBox(12.5,2.4,4.8,3.7,.12,1.85,'#8a8976','#62695d','#4b534b');
   facade(12.5,2.4,4.8,3.7,1.85,3,'#8b8874');
-  textAt('SPIN CYCLE',14.9,2.53,2,'#c7ec57',8);
+  isoBox(13.2,6.12,3.5,.13,1.63,.23,'#4f7671','#345650','#2b4744');
+  textAt('SPIN CYCLE',14.9,6.3,1.84,'#e3e1b8',9);
   for(let n=0;n<3;n++)isoBox(13.05+n*1.2,4.2,.72,.18,.2,.72,'#c0b9a1','#827f73','#625e53');
   isoBox(13.1,11.7,4.1,3.6,0,.12,'#453f37','#383a33','#32352f');
   isoBox(13.1,11.7,4.1,3.6,.12,1.65,'#986748','#694b3a','#503d32');
@@ -135,7 +143,7 @@ function drawStreet() {
 function facade(x,y,w,h,height,n,brick){
   for(let i=0;i<n;i++){const xx=x+.36+i*(w-.65)/n;isoBox(xx,y+h-.035,.55,.07,.9,.62,'#536567','#37484a','#263739');isoBox(xx-.05,y+h,.65,.12,.86,.06,'#b7a58b','#7b6e5e','#655747');}
   for(let i=0;i<4;i++){const yy=y+.3+i*(h-.4)/4;isoBox(x+w-.03,yy,.07,.5,.85,.55,'#536567','#37484a','#263739');}
-  for(let k=1;k<4;k++){const z=.25+k*height/5;poly([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+.018],[x,y+h,z+.018]],'#544b40');}
+  for(let k=1;k<7;k++){const z=.18+k*height/8;poly([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+.018],[x,y+h,z+.018]],'#544b40');}
 }
 function drawInterior() {
   floorTile(0,0,9,8,'#665c4e');
@@ -158,6 +166,9 @@ function drawInterior() {
   isoBox(1,5.1,.7,.7,0,.55,'#9c784c','#715331','#55432e');
   floorTile(3.0,3.2,2.0,1.4,'#60574b');floorTile(3.15,3.35,1.7,1.1,'#76604d');
   isoBox(1.35,1.55,.65,.8,.55,.12,'#c9bea0','#a1977e','#8c826d');
+  // Period furnishings: scattered papers, worn rug, CRT screen and cassette case.
+  for(let i=0;i<5;i++){const x=3.2+rand(170+i)*1.2,y=3.4+rand(180+i)*.8;floorTile(x,y,.22,.16,i%2?'#b7aa8e':'#8c826e');}
+  isoBox(6.0,4.75,.25,.13,.71,.04,'#ab8b5d','#796449','#594a38');
   // Taped window and stained wall patches
   isoBox(3.45,.2,1.3,.09,.55,.95,'#a99d76','#77735e','#595c4e');
   isoBox(3.56,.16,1.05,.1,.75,.65,'#526970','#3c5052','#334341');

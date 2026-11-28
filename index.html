@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#11120f">
-  <title>DEAD BROKE — Mission 007</title>
+  <title>DEAD BROKE — Mission 008</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="game-shell" aria-label="DEAD BROKE playable prototype">
     <canvas id="game" aria-label="Isometric city block game"></canvas>
-    <header class="brand"><div class="eyebrow">A SMALL SLICE OF WEST MERCY</div><h1>DEAD <span>BROKE</span></h1><p>Everybody starts somewhere.</p></header>
+    <header class="brand"><div class="eyebrow">WEST MERCY // EST. 2004</div><h1>DEAD <span>BROKE</span></h1><p>Everybody starts somewhere.</p></header>
     <aside class="readout" aria-live="polite"><strong id="place">BELL STREET</strong><span id="status">Look around. Your place is the one with the busted light.</span><section class="ledger" aria-label="Cash and inventory"><strong id="cash">$20</strong><span id="stock">BAG 0/6</span><small id="day">DAY 1</small><small id="clock">08:00</small><label for="product">MERCHANDISE</label><select id="product"><option value="disc">Mix discs</option><option value="patch">Band patches</option><option value="zine">Street zines</option></select><button id="upgrade" type="button" hidden></button><section id="workshop" hidden aria-label="Garage management"><small id="shelf"></small><small id="crew-status"></small><button data-work="deposit">Store selected item</button><button data-work="withdraw">Retrieve selected item</button><button data-work="craft">Make zine · $3</button><button data-work="hire">Hire worker · $30</button><button data-work="shift">Pause / resume worker</button></section><small id="property">APARTMENT 2B</small><small id="goal">First $50</small><small id="save-state"></small></section><button id="phone-toggle" type="button" aria-expanded="false">PHONE [P]</button><small id="perf">-- FPS · -- ms</small></aside>
     <section id="phone" hidden aria-label="Flip phone"><header><span>WEST MERCY WIRELESS</span><button id="phone-close" type="button">CLOSE</button></header><div class="phone-screen"><strong id="phone-time"></strong><nav><button data-phone="messages">MESSAGES</button><button data-phone="contacts">CONTACTS</button></nav><div id="phone-content"></div></div><div class="phone-keys" aria-hidden="true">1　2　3<br>4　5　6<br>7　8　9<br>*　0　#</div></section><div id="prompt" class="prompt" hidden></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -21,7 +21,7 @@
       </div>
       <button id="touch-action" class="action" aria-label="Interact">E<br><small>ACT</small></button>
     </nav>
-    <footer>WASD / ARROWS TO MOVE <b>·</b> E TO INTERACT <b>·</b> MAKE YOUR FIRST $50</footer>
+    <footer>WASD / ARROWS TO MOVE <b>·</b> E TO INTERACT <b>·</b> P: PHONE · BUILD FROM NOTHING</footer>
   </main>
   <script type="module" src="src/game.js"></script>
 </body>

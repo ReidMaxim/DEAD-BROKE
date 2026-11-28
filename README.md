@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 007 — The Flip Phone
+# DEAD BROKE · Mission 008 — The 2004 Treatment
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -49,3 +49,6 @@ Lease Garage 04 and enter it to access a 24-item shelf. Store or retrieve select
 
 ## The Flip Phone
 Press P or PHONE to open a retro contact and messages interface. Contacts show current neighborhood, preferences, prices and remaining demand. Messages summarize shop hours, objectives and workshop status. The clock pauses while the phone is open. No remote purchases or sales.
+
+## The 2004 Treatment
+First lightweight art pass: worn street surfaces, original storefront signs, apartment clutter, vignette and distressed-inspired HUD. Still a primitive Canvas 2D renderer, not a final sprite-stack art pipeline. No audio assets yet. Visual review on physical devices remains required.
