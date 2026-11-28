@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 003 — Supply and Demand
+# DEAD BROKE · Mission 004 — Moving Up
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -37,3 +37,6 @@ Start with $20. Buy fictional mix discs at Mercy Mart ($5 each, up to three per 
 
 ## Supply and Demand
 Select mix discs, band patches or street zines in the HUD. Mercy Mart sells all three; Jay, Nia and Mo offer different prices and each buys up to three items per day. Rest beside the apartment mattress with an empty bag to refresh demand. Version-two saves migrate valid Pocket Change progress. All merchandise is fictional ordinary goods; no production or property purchases yet.
+
+## Moving Up
+Buy a $35 duffel at Mercy Mart (12 slots), a $45 bed beside your mattress, or a $100 garage lease at Garage 04 using the contextual upgrade button. Enter the leased garage with E. Purchases persist; the garage is a workspace shell, not yet a production or storage system. No map expansion or new runtime dependencies.
