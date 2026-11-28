@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {freshMarket,transact,stored,validMarket,readMarket,MARKET_KEY} from '../src/market.js';
+function garage(){const s=freshMarket();s.revenue=300;s.cash=320;return transact(s,'upgrade','garage').state;}
+test('workshop requires garage',()=>assert.equal(transact(freshMarket(),'craft','zine').ok,false));
+test('storage transfers conserve stock',()=>{let s=transact(garage(),'buy','disc').state;const cash=s.cash;s=transact(s,'deposit','disc').state;assert.equal(stored(s),1);assert.equal(s.bag.disc,2);s=transact(s,'withdraw','disc').state;assert.equal(stored(s),0);assert.equal(s.bag.disc,3);assert.equal(s.cash,cash);});
+test('crafting charges cost and respects shelf capacity',()=>{let s=garage();const cash=s.cash;for(let i=0;i<24;i++)s=transact(s,'craft','zine').state;assert.equal(stored(s),24);assert.equal(s.cash,cash-72);assert.equal(transact(s,'craft','zine').ok,false);assert.ok(validMarket(s));});
+test('employee costs money and works once per day',()=>{let s=garage();const cash=s.cash;s=transact(s,'hire').state;assert.equal(s.cash,cash-30);assert.equal(transact(s,'hire').ok,false);s=transact(s,'rest').state;assert.equal(s.cash,cash-45);assert.equal(s.crew.stock.zine,3);s=transact(s,'shift').state;const before=s;s=transact(s,'rest').state;assert.equal(s.cash,before.cash);assert.equal(stored(s),3);});
+test('unfunded worker remains idle',()=>{let s=transact(garage(),'hire').state;s.spent+=s.cash;s.cash=0;const n=transact(s,'rest').state;assert.equal(n.cash,0);assert.equal(stored(n),0);assert.equal(n.day,s.day+1);});
+test('old saves receive empty workshop data',()=>{const s=garage();delete s.crew;const n=readMarket({getItem:k=>k===MARKET_KEY?JSON.stringify(s):null});assert.equal(n.cash,s.cash);assert.equal(stored(n),0);assert.ok(validMarket(n));});
