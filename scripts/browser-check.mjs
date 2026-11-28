@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { freshMarket, MARKET_KEY } from '../src/market.js';
 import { mkdir } from 'node:fs/promises';
 await mkdir('screenshots',{recursive:true});
 const browser=await chromium.launch();
@@ -11,6 +12,16 @@ try {
     await page.waitForFunction(()=>document.querySelector('#perf').textContent.includes('FPS')&&!document.querySelector('#perf').textContent.includes('--'));
     await page.screenshot({path:'screenshots/'+name+'-street.png'});
     assert.equal(await page.locator('#cash').textContent(),'$20');
+    await page.locator('#phone-toggle').click();
+    assert.ok(await page.locator('#phone').isVisible());
+    await page.locator('[data-phone="contacts"]').click();
+    assert.equal(await page.locator('#phone-content article').count(),3);
+    const time=await page.locator('#clock').textContent();
+    await page.waitForTimeout(700);
+    assert.equal(await page.locator('#clock').textContent(),time);
+    await page.screenshot({path:'screenshots/'+name+'-phone.png'});
+    await page.locator('#phone-close').click();
+    assert.equal(await page.locator('#phone').isVisible(),false);
     const move=async(dir,until)=>{
       if(touch){const b=page.locator('[data-dir="'+dir+'"]');const p=await b.boundingBox();await page.mouse.move(p.x+p.width/2,p.y+p.height/2);await page.mouse.down();}
       else await page.keyboard.down({up:'w',down:'s',left:'a',right:'d'}[dir]);
@@ -38,6 +49,25 @@ try {
       assert.match(await page.locator('#stock').textContent(),/BAG 3\/6/);
       await page.reload();await page.waitForFunction(()=>document.querySelector('#cash').textContent==='$5');
       assert.match(await page.locator('#stock').textContent(),/BAG 3\/6/);
+      // Seed a valid late-game save to exercise the garage UI separately from the full economy loop.
+      const fixture=freshMarket();fixture.revenue=200;fixture.cash=120;fixture.spent=100;fixture.upgrades.garage=true;
+      await page.evaluate(({key,state})=>localStorage.setItem(key,JSON.stringify(state)),{key:MARKET_KEY,state:fixture});
+      await page.reload();await page.waitForFunction(()=>document.querySelector('#cash').textContent==='$120');
+      await go('d','x',8.5,1);await go('s','y',13.65,1);await go('a','x',4.8,-1);
+      await page.waitForFunction(()=>!document.querySelector('#prompt').hidden&&document.querySelector('#prompt').textContent.includes('ENTER GARAGE'));
+      await interact();await page.waitForFunction(()=>document.querySelector('#place').textContent==='GARAGE 04');
+      await page.locator('[data-work="craft"]').click();assert.equal(await page.locator('#cash').textContent(),'$117');
+      assert.match(await page.locator('#shelf').textContent(),/SHELF 1\/24/);
+      await page.locator('#product').selectOption('zine');
+      await page.locator('[data-work="withdraw"]').click();assert.match(await page.locator('#stock').textContent(),/BAG 1\/6/);
+      await page.locator('[data-work="deposit"]').click();assert.match(await page.locator('#shelf').textContent(),/SHELF 1\/24/);
+      await page.locator('[data-work="hire"]').click();assert.equal(await page.locator('#cash').textContent(),'$87');
+      await page.locator('[data-work="shift"]').click();assert.match(await page.locator('#crew-status').textContent(),/PAUSED/);
+      await page.screenshot({path:'screenshots/'+name+'-garage.png'});
+      await interact();await page.waitForFunction(()=>document.querySelector('#place').textContent==='BELL STREET');
+      await page.reload();await page.waitForFunction(()=>document.querySelector('#cash').textContent==='$87');
+      const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),MARKET_KEY);
+      assert.equal(saved.crew.stock.zine,1);assert.equal(saved.crew.hired,true);assert.equal(saved.crew.active,false);
     }
     assert.deepEqual(errors,[]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
