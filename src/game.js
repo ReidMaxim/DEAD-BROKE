@@ -200,6 +200,7 @@ function tick(now){
   movePlayer(player,dirs.x/norm*speed,dirs.y/norm*speed,currentWorld());
   walking=Math.hypot(player.x-px,player.y-py)>.001;if(walking)stride+=dt*11;
   camera.x+=(player.x-camera.x)*Math.min(1,dt*7);camera.y+=(player.y-camera.y)*Math.min(1,dt*7);
+  canvas.dataset.x=player.x.toFixed(3);canvas.dataset.y=player.y.toFixed(3);
   checkPrompt();drawWorld();
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toastLabel.classList.remove('on');}
   requestAnimationFrame(tick);
