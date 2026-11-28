@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 002 — Pocket Change
+# DEAD BROKE · Mission 003 — Supply and Demand
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -34,3 +34,6 @@ Touch movement controls are shown on narrow or touch-first screens. The renderer
 
 ## Pocket Change
 Start with $20. Buy fictional mix discs at Mercy Mart ($5 each, up to three per interaction), sell to Jay outside Spin Cycle ($8 each), and reach $50. Inventory cap six. Transactions save locally; if storage is unavailable, play continues for the session. Position resets on reload. No actual property purchase or production yet. Payphone interaction point corrected.
+
+## Supply and Demand
+Select mix discs, band patches or street zines in the HUD. Mercy Mart sells all three; Jay, Nia and Mo offer different prices and each buys up to three items per day. Rest beside the apartment mattress with an empty bag to refresh demand. Version-two saves migrate valid Pocket Change progress. All merchandise is fictional ordinary goods; no production or property purchases yet.
