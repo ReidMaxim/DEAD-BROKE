@@ -5,6 +5,9 @@ import { PRODUCTS,CUSTOMERS,UPGRADES,capacity,count,readMarket,writeMarket,trans
 let storage;try{storage=window.localStorage;}catch{}
 let ledger=readMarket(storage,load(storage));
 const product=()=>document.querySelector('#product').value;
+import { START,advance,shopOpen,clockText,shade,scheduledPeople } from './routines.js';
+let minute=START;
+let people=scheduledPeople(OUTSIDE.landmarks,minute);
 const canvas = document.querySelector('#game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const placeLabel = document.querySelector('#place');
@@ -73,6 +76,7 @@ function drawWorld() {
   ctx.fillStyle=indoors?'#322f28':'#586052';ctx.fillRect(0,0,canvas.width,canvas.height);
   if(inGarage) drawGarage();else if(indoors) drawInterior(); else drawStreet();
   drawPlayer();
+  if(!indoors){ctx.fillStyle='rgba(17,24,58,'+shade(minute)+')';ctx.fillRect(0,0,canvas.width,canvas.height);}
 }
 function drawStreet() {
   const roads=[['#50554b',0,0,WORLD.width,WORLD.height],['#363a35',0,7.45,WORLD.width,3.5]];
@@ -119,8 +123,8 @@ function drawStreet() {
   for(let i=0;i<3;i++)isoBox(7.6+i*.24,4.4,.2,.2,.15,.62,'#424941','#323832','#282d29');
   for(let i=0;i<9;i++){const x=3.5+i*.48;isoBox(x,12.5,.08,.22,.1,.75,'#78674b','#514b3c','#403d34');}
   isoBox(11.6,10.7,.62,.55,0,.82,'#4b554b','#343d36','#29312c');
-  for(const p of OUTSIDE.landmarks.filter(p=>Object.hasOwn(CUSTOMERS,p.id))){
-    isoBox(p.x-.19,p.y-.14,.38,.28,0,.65,'#7c8294','#4b5269','#353e50');
+  for(const p of people.filter(p=>Object.hasOwn(CUSTOMERS,p.id))){
+    isoBox(p.x-.19,p.y-.14,.38,.28,0,.65,p.color||'#7c8294','#4b5269','#353e50');
     isoBox(p.x-.13,p.y-.1,.26,.23,.65,.24,'#b88b66','#926b4f','#75543c');
     textAt(p.name,p.x,p.y,1.2,'#c7ec57',9);
   }
@@ -172,8 +176,8 @@ function currentWorld(){return inGarage?GARAGE:indoors?INSIDE:OUTSIDE;}
 function availableUpgrade(){
  if(inGarage)return null;
  if(indoors)return !ledger.upgrades.bed&&nearPoint(player,{x:3.6,y:2.2,radius:.9})?'bed':null;
- const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));
- return p?.id==='mart'&&!ledger.upgrades.bag?'bag':p?.id==='garage'&&!ledger.upgrades.garage?'garage':null;
+ const p=people.find(p=>nearPoint(player,p));
+ return p?.id==='mart'&&shopOpen(minute)&&!ledger.upgrades.bag?'bag':p?.id==='garage'&&!ledger.upgrades.garage?'garage':null;
 }
 function drawGarage(){
  floorTile(0,0,9,8,'#66645c');
@@ -198,11 +202,11 @@ function checkPrompt(){
   }else if(indoors && nearPoint(player,INSIDE.exit)){
     promptLabel.innerHTML='<kbd>E</kbd> · STEP BACK OUTSIDE';promptLabel.hidden=false;statusLabel.textContent='The hallway smells like wet plaster.';
   }else if(indoors && nearPoint(player,{x:3.6,y:2.2,radius:.9})){
-    promptLabel.textContent='E · REST / NEXT DAY';promptLabel.hidden=false;statusLabel.textContent='Rest after selling your stock to refresh demand.';
+    promptLabel.textContent='E · REST / NEXT DAY';promptLabel.hidden=false;statusLabel.textContent='Rest to refresh demand. Unsold stock stays in your bag.';
   }else if(indoors && nearPoint(player,INSIDE.object)){
     promptLabel.innerHTML='<kbd>E</kbd> · CHECK THE RADIO';promptLabel.hidden=false;statusLabel.textContent='It still gets one station. Mostly weather.';
-  }else if(!indoors && OUTSIDE.landmarks.some(p=>nearPoint(player,p))){
-    const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));const item=product();promptLabel.textContent=p.id==='garage'&&ledger.upgrades.garage?'E · ENTER GARAGE':p.id==='mart'?'E · BUY '+PRODUCTS[item].name+' ($'+PRODUCTS[item].cost+' each)':Object.hasOwn(CUSTOMERS,p.id)?'E · SELL '+PRODUCTS[item].name+' ($'+CUSTOMERS[p.id].prices[item]+') · '+ledger.demand[p.id]+' left':'E · CHECK '+p.name;promptLabel.hidden=false;statusLabel.textContent=p.message;
+  }else if(!indoors && people.some(p=>nearPoint(player,p))){
+    const p=people.find(p=>nearPoint(player,p));const item=product();promptLabel.textContent=p.id==='garage'&&ledger.upgrades.garage?'E · ENTER GARAGE':p.id==='mart'&&!shopOpen(minute)?'MERCY MART CLOSED · 08:00–20:00':p.id==='mart'?'E · BUY '+PRODUCTS[item].name+' ($'+PRODUCTS[item].cost+' each)':Object.hasOwn(CUSTOMERS,p.id)?'E · SELL '+PRODUCTS[item].name+' ($'+CUSTOMERS[p.id].prices[item]+') · '+ledger.demand[p.id]+' left':'E · CHECK '+p.name;promptLabel.hidden=false;statusLabel.textContent=p.message;
   }else{
     promptLabel.hidden=true;statusLabel.textContent=indoors?'A roof, four walls, and a radio that owes you nothing.':'Look around. Your place is the one with the busted light.';
   }
@@ -214,14 +218,15 @@ function interact(){
   }else if(indoors && nearPoint(player,INSIDE.exit)){
     indoors=false;player.x=OUTSIDE.spawn.x;player.y=OUTSIDE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='BELL STREET';statusLabel.textContent='Back on the block.';
   }else if(indoors && nearPoint(player,{x:3.6,y:2.2,radius:.9})){
-    const result=transact(ledger,'rest');ledger=result.state;if(result.ok)updateLedger(true);toastLabel.textContent=result.message;toastLabel.classList.add('on');toastTimer=2.4;
+    const result=transact(ledger,'rest');ledger=result.state;if(result.ok){minute=START;people=scheduledPeople(OUTSIDE.landmarks,minute);updateLedger(true);}toastLabel.textContent=result.message;toastLabel.classList.add('on');toastTimer=2.4;
   }else if(indoors && nearPoint(player,INSIDE.object)){
     toastLabel.textContent='Static. Then a forecast for somewhere with a better roof.';toastLabel.classList.add('on');toastTimer=2.4;
-  }else if(!indoors){const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));if(p){if(p.id==='garage'&&ledger.upgrades.garage){inGarage=true;indoors=true;player.x=GARAGE.spawn.x;player.y=GARAGE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='GARAGE 04';checkPrompt();return;}let message=p.message;if(p.id==='mart'||Object.hasOwn(CUSTOMERS,p.id)){const result=transact(ledger,p.id==='mart'?'buy':'sell',product(),p.id);ledger=result.state;message=result.message;if(result.ok)updateLedger(true);}toastLabel.textContent=message;toastLabel.classList.add('on');toastTimer=2.4;}}
+  }else if(!indoors){const p=people.find(p=>nearPoint(player,p));if(p){if(p.id==='garage'&&ledger.upgrades.garage){inGarage=true;indoors=true;player.x=GARAGE.spawn.x;player.y=GARAGE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='GARAGE 04';checkPrompt();return;}let message=p.message;if(p.id==='mart'&&!shopOpen(minute)){message='Come back tomorrow. Open 08:00–20:00.';}else if(p.id==='mart'||Object.hasOwn(CUSTOMERS,p.id)){const result=transact(ledger,p.id==='mart'?'buy':'sell',product(),p.id);ledger=result.state;message=result.message;if(result.ok)updateLedger(true);}toastLabel.textContent=message;toastLabel.classList.add('on');toastTimer=2.4;}}
   checkPrompt();
 }
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;frames++;perfElapsed+=dt;
+  minute=advance(minute,dt);people=scheduledPeople(OUTSIDE.landmarks,minute);document.querySelector('#clock').textContent=clockText(minute);
   if(perfElapsed>=.6){const fps=frames/perfElapsed;perfLabel.textContent=`${Math.round(fps)} FPS · ${(1000/fps).toFixed(1)} ms`;frames=0;perfElapsed=0;}
   const dirs={x:0,y:0};
   if(held.has('w')||held.has('arrowup')||held.has('up'))dirs.y-=1;

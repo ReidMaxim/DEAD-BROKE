@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 004 — Moving Up
+# DEAD BROKE · Mission 005 — Familiar Faces
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -36,7 +36,10 @@ Touch movement controls are shown on narrow or touch-first screens. The renderer
 Start with $20. Buy fictional mix discs at Mercy Mart ($5 each, up to three per interaction), sell to Jay outside Spin Cycle ($8 each), and reach $50. Inventory cap six. Transactions save locally; if storage is unavailable, play continues for the session. Position resets on reload. No actual property purchase or production yet. Payphone interaction point corrected.
 
 ## Supply and Demand
-Select mix discs, band patches or street zines in the HUD. Mercy Mart sells all three; Jay, Nia and Mo offer different prices and each buys up to three items per day. Rest beside the apartment mattress with an empty bag to refresh demand. Version-two saves migrate valid Pocket Change progress. All merchandise is fictional ordinary goods; no production or property purchases yet.
+Select mix discs, band patches or street zines in the HUD. Mercy Mart sells all three; Jay, Nia and Mo offer different prices and each buys up to three items per day. Rest beside the apartment mattress to refresh demand, keeping unsold stock. Version-two saves migrate valid Pocket Change progress. All merchandise is fictional ordinary goods; no production or property purchases yet.
 
 ## Moving Up
 Buy a $35 duffel at Mercy Mart (12 slots), a $45 bed beside your mattress, or a $100 garage lease at Garage 04 using the contextual upgrade button. Enter the leased garage with E. Purchases persist; the garage is a workspace shell, not yet a production or storage system. No map expansion or new runtime dependencies.
+
+## Familiar Faces
+The clock starts at 08:00 and advances two game minutes per real second until 22:00. Jay, Nia and Mo walk between morning and midday hangouts and return in the evening. Mercy Mart operates 08:00–20:00; outside darkens after 18:00. Rest at the apartment to start a new day and refresh customer demand even with stock remaining. Cash, inventory, upgrades and day count persist; time of day resets on reload. NPC routes are scripted, not general pathfinding.
