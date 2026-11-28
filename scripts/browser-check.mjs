@@ -26,8 +26,8 @@ try {
     if(!touch){
       const travel=async(key,ms)=>{await page.keyboard.down(key);await page.waitForTimeout(ms);await page.keyboard.up(key);};
       // Spawn (5.3,8.15), travel east along road, south around the store's west side, east to its entrance.
-      await travel('d',1550);await travel('s',2390);await move('right',()=>document.querySelector('#prompt').textContent.includes('BUY MIX DISCS')&&!document.querySelector('#prompt').hidden);
-      await page.waitForFunction(()=>document.querySelector('#prompt').textContent.includes('BUY MIX DISCS')&&!document.querySelector('#prompt').hidden,{},{timeout:4000});
+      await travel('d',1550);await travel('s',2390);await move('right',()=>document.querySelector('#prompt').textContent.includes('BUY Mix discs')&&!document.querySelector('#prompt').hidden);
+      await page.waitForFunction(()=>document.querySelector('#prompt').textContent.includes('BUY Mix discs')&&!document.querySelector('#prompt').hidden,{},{timeout:4000});
       await interact();assert.equal(await page.locator('#cash').textContent(),'$5');
       assert.match(await page.locator('#stock').textContent(),/3\/6/);
       await page.reload();await page.waitForFunction(()=>document.querySelector('#cash').textContent==='$5');
