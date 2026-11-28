@@ -10,7 +10,10 @@ try {
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:4173/');
     await page.waitForFunction(()=>document.querySelector('#perf').textContent.includes('FPS')&&!document.querySelector('#perf').textContent.includes('--'));
+    const performanceReadout=await page.locator('#perf').textContent();
+    assert.match(performanceReadout,/\d+ FPS · \d+\.\d ms/);
     await page.screenshot({path:'screenshots/'+name+'-street.png'});
+    console.log(name+' render readout '+performanceReadout);
     assert.equal(await page.locator('#cash').textContent(),'$20');
     await page.locator('#phone-toggle').click();
     assert.ok(await page.locator('#phone').isVisible());
@@ -94,3 +97,4 @@ try {
     await page.close();
   }
 }finally{await browser.close();}
+

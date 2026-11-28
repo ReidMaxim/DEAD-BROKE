@@ -17,14 +17,18 @@ Run `npm run serve` (Python 3 required), then open http://localhost:4173. No pai
 ## Validation
 `npm test` runs deterministic unit and world checks. CI installs Playwright as a development-only dependency, runs Chromium desktop/mobile-sized browser checks and uploads screenshots. The garage UI scenario starts with a seeded valid save; it is not evidence of a full manual playthrough.
 
-## Known limitations
-Original Canvas 2D primitives, not a final sprite-stack renderer. Foreground depth ordering, animation, visual polish, audio, real-device touch and performance require review. NPC routes are scripted. One small neighborhood; no online multiplayer. All merchandise is fictional ordinary goods.
+## Street art pass
+Bell Street now uses an original, deterministic Canvas 2D art pass: patched asphalt, segmented sidewalks, painted storefront signs and awnings, brick and fire-escape details, street furniture, period clutter, expressive character silhouettes, ground shadows and a warm screen vignette. Actors and major interior objects are depth-sorted. The renderer stays inside the existing game loop and keeps the Pocket Edition joystick, alternate D-pad and compact HUD.
 
-## Renderer research
-The MIT-licensed [sprite-stack-engine](https://github.com/loktar00/sprite-stack-engine) was inspected but not integrated. If reused, preserve its license and copyright notices. No third-party art or code copied. The expanded [BRICK-YARD catalog](https://github.com/ReidMaxim/BRICK-YARD/tree/mission-009-release-consolidation) is available for future component selection.
+## Renderer and component review
+The MIT-licensed [sprite-stack-engine](https://github.com/loktar00/sprite-stack-engine) was reviewed at source/interface level. It is a WebGL2 stack/atlas renderer with a substantial engine and asset pipeline; it does not fit this small Canvas-based project without a broad renderer rewrite. It was not integrated, and no upstream code or demo art was copied. The [BRICK-YARD catalog branch](https://github.com/ReidMaxim/BRICK-YARD/tree/mission-009-release-consolidation) was checked for reusable web-game rendering pieces; the listed candidates did not provide a clearly licensed, drop-in renderer for this application. No third-party component was added. Existing rendering research and license notes remain in this README.
+
+## Validation and known limitations
+`npm test` runs deterministic unit and world checks. CI installs Playwright as a development-only dependency, runs Chromium desktop/mobile-sized browser checks, prints the measured canvas FPS and frame time for each viewport, and uploads screenshots. The garage scenario seeds a valid save; it is not evidence of a full manual playthrough. NPC routes are scripted. One small neighborhood; no online multiplayer. All merchandise is fictional ordinary goods.
 
 ## Release status
 Pre-alpha candidate only; owner playtest and explicit deployment approval required. No public deployment is implied by this branch.
 
 ## Pocket Edition
-Compact mobile HUD, safe-area-aware controls, enlarged action button and tighter camera framing. Joystick supports continuous directions with a dead zone; input resets on release, cancel, focus loss and phone opening. Real iPhone usability and performance still need owner review.
+Compact mobile HUD, safe-area-aware controls, enlarged action button and tighter camera framing. Joystick supports continuous directions with a dead zone; input resets on release, cancel, focus loss and phone opening. Browser checks cover touch movement and the alternate D-pad; real-device usability still needs owner review.
+
