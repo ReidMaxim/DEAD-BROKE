@@ -202,7 +202,7 @@ function checkPrompt(){
   }else if(indoors && nearPoint(player,INSIDE.exit)){
     promptLabel.innerHTML='<kbd>E</kbd> · STEP BACK OUTSIDE';promptLabel.hidden=false;statusLabel.textContent='The hallway smells like wet plaster.';
   }else if(indoors && nearPoint(player,{x:3.6,y:2.2,radius:.9})){
-    promptLabel.textContent='E · REST / NEXT DAY';promptLabel.hidden=false;statusLabel.textContent='Rest after selling your stock to refresh demand.';
+    promptLabel.textContent='E · REST / NEXT DAY';promptLabel.hidden=false;statusLabel.textContent='Rest to refresh demand. Unsold stock stays in your bag.';
   }else if(indoors && nearPoint(player,INSIDE.object)){
     promptLabel.innerHTML='<kbd>E</kbd> · CHECK THE RADIO';promptLabel.hidden=false;statusLabel.textContent='It still gets one station. Mostly weather.';
   }else if(!indoors && people.some(p=>nearPoint(player,p))){
