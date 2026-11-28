@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 000
+# DEAD BROKE · Mission 001 — The Block
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -10,7 +10,7 @@ Serve this folder as static files, then open `http://localhost:4173`:
 npm run serve
 ```
 
-Move with **WASD** or the **arrow keys**. Walk to the apartment's amber door and press **E** (or the touch action button). Inside, approach the radio and press **E** to hear its flavor-text interaction. Use the opening at the bottom wall to go back out.
+Move with **WASD** or the **arrow keys**. Walk to the apartment's amber door and press **E** (or the touch action button). Inside, approach the radio and press **E** to hear its flavor-text interaction. Use the opening at the bottom wall to go back out. Mercy Mart, Garage 04 and the payphone have inspection interactions; the garage is a future property, not yet purchasable.
 
 ## Checks
 
@@ -26,8 +26,8 @@ Mission 000 uses original, code-drawn layered isometric shapes on Canvas 2D. It 
 
 `loktar00/sprite-stack-engine` was inspected before the rendering choice. Its MIT-licensed source is plain WebGL2 with no package dependencies, exposed through `Engine.create(canvas, opts)` and `Art` stack/atlas helpers. However, the core is a 140+ KB monolithic renderer plus an atlas and height-map authoring pipeline; the reference application also builds a large military village scene. Integrating it would add substantial surface area before this mission can validate movement and spatial layout. No code or artwork was copied. Its MIT license requires preserving its copyright notice if it is reused in a later mission. See [upstream](https://github.com/loktar00/sprite-stack-engine).
 
-`ReidMaxim/BRICK-YARD` was checked for reusable components; at review time it had no component entries beyond its repository metadata and license, so none were available to reuse.
+`ReidMaxim/BRICK-YARD` was checked for reusable components; Mission 000 consulted the default branch and reported no entries. The expanded catalog is on [mission-009-release-consolidation](https://github.com/ReidMaxim/BRICK-YARD/tree/mission-009-release-consolidation). Mission 001 retains the original renderer; no third-party runtime code is integrated.
 
 ## Controls and scope
 
-Touch movement controls are shown on narrow or touch-first screens. The renderer caps device pixel ratio at 1.5 to keep the frame cost modest. This mission intentionally stops at movement, collision, one block, the starter apartment, and one placeholder interaction. It does not implement economy, crafting, inventory, NPCs, or business systems.
+Touch movement controls are shown on narrow or touch-first screens. The renderer caps device pixel ratio at 1.5 to keep the frame cost modest. Mission 001 keeps the same map footprint, enriches the facades and interior, adds landmark interactions, and improves the walking silhouette and mobile HUD. Foreground depth ordering and actual economy/garage access are future work. Browser checks run in CI; screenshots are attached when successful. It does not implement economy, crafting, inventory, NPCs, or business systems.
