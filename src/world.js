@@ -12,7 +12,7 @@ export const OUTSIDE = {
     { id: 'bench', x: 9.1, y: 11.5, w: 1.1, h: .45 },
     { id: 'payphone', x: 11.7, y: 6.5, w: .45, h: .45 }
   ],
-  landmarks: [{id:'mart',x:15.2,y:15.65,radius:.9,name:'MERCY MART',message:'Closed for inventory. Back soon.'},{id:'garage',x:4.5,y:13.65,radius:.9,name:'GARAGE 04',message:'FOR RENT. No deposit yet.'},{id:'payphone',x:11.5,y:7.1,radius:.85,name:'PAYPHONE',message:'25 cents. Receiver smells like cigarettes.'}],
+  landmarks: [{id:'mart',x:15.2,y:15.65,radius:.9,name:'MERCY MART',message:'Mix discs: $5 each. Up to 3 per purchase.'},{id:'garage',x:4.5,y:13.65,radius:.9,name:'GARAGE 04',message:'FOR RENT. Saving your first $50 is a start.'},{id:'payphone',x:11.4,y:7.2,radius:.85,name:'PAYPHONE',message:'25 cents. Receiver smells like cigarettes.'},{id:'jay',x:14.5,y:6.7,radius:.85,name:'JAY',message:'Jay buys mix discs for $8 each.'}],
   door: { x: 4.9, y: 6.38, radius: 0.85 },
   spawn: { x: 5.3, y: 8.15 }
 };
