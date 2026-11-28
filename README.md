@@ -1,4 +1,4 @@
-# DEAD BROKE · Mission 001 — The Block
+# DEAD BROKE · Mission 002 — Pocket Change
 
 **Everybody starts somewhere.** A small, browser-playable movement and space prototype set on Bell Street in fictional West Mercy, circa 2004.
 
@@ -31,3 +31,6 @@ Mission 000 uses original, code-drawn layered isometric shapes on Canvas 2D. It 
 ## Controls and scope
 
 Touch movement controls are shown on narrow or touch-first screens. The renderer caps device pixel ratio at 1.5 to keep the frame cost modest. Mission 001 keeps the same map footprint, enriches the facades and interior, adds landmark interactions, and improves the walking silhouette and mobile HUD. Foreground depth ordering and actual economy/garage access are future work. Browser checks run in CI; screenshots are attached when successful. It does not implement economy, crafting, inventory, NPCs, or business systems.
+
+## Pocket Change
+Start with $20. Buy fictional mix discs at Mercy Mart ($5 each, up to three per interaction), sell to Jay outside Spin Cycle ($8 each), and reach $50. Inventory cap six. Transactions save locally; if storage is unavailable, play continues for the session. Position resets on reload. No actual property purchase or production yet. Payphone interaction point corrected.
