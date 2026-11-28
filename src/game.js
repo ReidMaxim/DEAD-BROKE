@@ -1,5 +1,8 @@
 import { WORLD, OUTSIDE, INSIDE, movePlayer, nearPoint } from './world.js';
 
+import { RULES, load, save, trade, objective } from './economy.js';
+let storage;try{storage=window.localStorage;}catch{}
+let ledger=load(storage);
 const canvas = document.querySelector('#game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const placeLabel = document.querySelector('#place');
@@ -20,6 +23,13 @@ let toastTimer = 0;
 const moveKeys = new Set(['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright']);
 const rand = n => { const x = Math.sin(n * 127.1 + 41.7) * 43758.5453; return x - Math.floor(x); };
 
+function updateLedger(persist=false){
+ document.querySelector('#cash').textContent='$'+ledger.cash;
+ document.querySelector('#stock').textContent='MIX DISCS '+ledger.stock+'/'+RULES.capacity;
+ document.querySelector('#goal').textContent=objective(ledger);
+ document.querySelector('#save-state').textContent=persist?(save(storage,ledger)?'SAVED':'SESSION ONLY'):'';
+}
+updateLedger();
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
@@ -104,6 +114,11 @@ function drawStreet() {
   for(let i=0;i<3;i++)isoBox(7.6+i*.24,4.4,.2,.2,.15,.62,'#424941','#323832','#282d29');
   for(let i=0;i<9;i++){const x=3.5+i*.48;isoBox(x,12.5,.08,.22,.1,.75,'#78674b','#514b3c','#403d34');}
   isoBox(11.6,10.7,.62,.55,0,.82,'#4b554b','#343d36','#29312c');
+  for(const p of OUTSIDE.landmarks.filter(p=>p.id==='jay')){
+    isoBox(p.x-.19,p.y-.14,.38,.28,0,.65,'#7c8294','#4b5269','#353e50');
+    isoBox(p.x-.13,p.y-.1,.26,.23,.65,.24,'#b88b66','#926b4f','#75543c');
+    textAt(p.name,p.x,p.y,1.2,'#c7ec57',9);
+  }
   textAt('BELL ST.',9.8,10.1,.4,'#ddd5bc',7);
 }
 function facade(x,y,w,h,height,n,brick){
@@ -156,7 +171,7 @@ function checkPrompt(){
   }else if(indoors && nearPoint(player,INSIDE.object)){
     promptLabel.innerHTML='<kbd>E</kbd> · CHECK THE RADIO';promptLabel.hidden=false;statusLabel.textContent='It still gets one station. Mostly weather.';
   }else if(!indoors && OUTSIDE.landmarks.some(p=>nearPoint(player,p))){
-    const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));promptLabel.textContent='E · CHECK '+p.name;promptLabel.hidden=false;statusLabel.textContent=p.message;
+    const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));promptLabel.textContent=p.id==='mart'?'E · BUY MIX DISCS ($5 EACH)':p.id==='jay'?'E · SELL ONE DISC ($8)':'E · CHECK '+p.name;promptLabel.hidden=false;statusLabel.textContent=p.message;
   }else{
     promptLabel.hidden=true;statusLabel.textContent=indoors?'A roof, four walls, and a radio that owes you nothing.':'Look around. Your place is the one with the busted light.';
   }
@@ -168,7 +183,7 @@ function interact(){
     indoors=false;player.x=OUTSIDE.spawn.x;player.y=OUTSIDE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='BELL STREET';statusLabel.textContent='Back on the block.';
   }else if(indoors && nearPoint(player,INSIDE.object)){
     toastLabel.textContent='Static. Then a forecast for somewhere with a better roof.';toastLabel.classList.add('on');toastTimer=2.4;
-  }else if(!indoors){const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));if(p){toastLabel.textContent=p.message;toastLabel.classList.add('on');toastTimer=2.4;}}
+  }else if(!indoors){const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));if(p){let message=p.message;if(p.id==='mart'||p.id==='jay'){const result=trade(ledger,p.id==='mart'?'buy':'sell');ledger=result.state;message=result.message;if(result.ok)updateLedger(true);}toastLabel.textContent=message;toastLabel.classList.add('on');toastTimer=2.4;}}
   checkPrompt();
 }
 function tick(now){
@@ -185,6 +200,7 @@ function tick(now){
   movePlayer(player,dirs.x/norm*speed,dirs.y/norm*speed,currentWorld());
   walking=Math.hypot(player.x-px,player.y-py)>.001;if(walking)stride+=dt*11;
   camera.x+=(player.x-camera.x)*Math.min(1,dt*7);camera.y+=(player.y-camera.y)*Math.min(1,dt*7);
+  canvas.dataset.x=player.x.toFixed(3);canvas.dataset.y=player.y.toFixed(3);
   checkPrompt();drawWorld();
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toastLabel.classList.remove('on');}
   requestAnimationFrame(tick);
