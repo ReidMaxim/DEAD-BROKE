@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#11120f">
-  <title>DEAD BROKE — Street Ready · Pre-alpha</title>
+  <title>DEAD BROKE — Pocket Edition · Pre-alpha</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,11 +15,11 @@
     <section id="phone" hidden aria-label="Flip phone"><header><span>WEST MERCY WIRELESS</span><button id="phone-close" type="button">CLOSE</button></header><div class="phone-screen"><strong id="phone-time"></strong><nav><button data-phone="messages">MESSAGES</button><button data-phone="contacts">CONTACTS</button></nav><div id="phone-content"></div></div><div class="phone-keys" aria-hidden="true">1　2　3<br>4　5　6<br>7　8　9<br>*　0　#</div></section><div id="prompt" class="prompt" hidden></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <nav class="touch-controls" aria-label="Touch movement controls">
-      <div class="pad">
+      <div class="move-cluster"><button id="move-mode" type="button" aria-label="Switch movement controls">D-PAD</button><div id="joystick" role="group" aria-label="Virtual joystick"><div id="stick"></div></div><div class="pad" hidden>
         <button data-dir="up" aria-label="Move up">▲</button>
         <div><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div>
       </div>
-      <button id="touch-action" class="action" aria-label="Interact">E<br><small>ACT</small></button>
+      </div><button id="touch-action" class="action" aria-label="Interact">ACT</button>
     </nav>
     <footer>WASD / ARROWS TO MOVE <b>·</b> E TO INTERACT <b>·</b> P: PHONE · BUILD FROM NOTHING</footer>
   </main>
