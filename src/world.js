@@ -57,3 +57,5 @@ export function movePlayer(player, dx, dy, world) {
 export function nearPoint(player, point) {
   return Math.hypot(player.x - point.x, player.y - point.y) <= point.radius;
 }
+
+export const GARAGE={bounds:{x:0,y:0,w:9,h:8},solids:[{x:0,y:0,w:9,h:.25},{x:0,y:0,w:.25,h:8},{x:8.75,y:0,w:.25,h:8},{x:1,y:1,w:2,h:.7},{x:6.5,y:1,w:1.4,h:1.2}],spawn:{x:4.5,y:6.7},exit:{x:4.5,y:7.2,radius:.85}};
