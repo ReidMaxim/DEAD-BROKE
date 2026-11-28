@@ -7,8 +7,12 @@ export const OUTSIDE = {
     { id: 'corner-store', x: 13.1, y: 11.7, w: 4.1, h: 3.6 },
     { id: 'fence', x: 3.5, y: 12.5, w: 4.3, h: 0.22 },
     { id: 'dumpster', x: 8.9, y: 3.4, w: 0.9, h: 0.72 },
-    { id: 'bin', x: 11.6, y: 10.7, w: 0.62, h: 0.55 }
+    { id: 'bin', x: 11.6, y: 10.7, w: 0.62, h: 0.55 },
+    { id: 'garage', x: 2.1, y: 14, w: 4.8, h: 3.2 },
+    { id: 'bench', x: 9.1, y: 11.5, w: 1.1, h: .45 },
+    { id: 'payphone', x: 11.7, y: 6.5, w: .45, h: .45 }
   ],
+  landmarks: [{id:'mart',x:15.2,y:15.65,radius:.9,name:'MERCY MART',message:'Closed for inventory. Back soon.'},{id:'garage',x:4.5,y:13.65,radius:.9,name:'GARAGE 04',message:'FOR RENT. No deposit yet.'},{id:'payphone',x:11.5,y:7.1,radius:.85,name:'PAYPHONE',message:'25 cents. Receiver smells like cigarettes.'}],
   door: { x: 4.9, y: 6.38, radius: 0.85 },
   spawn: { x: 5.3, y: 8.15 }
 };
@@ -21,7 +25,10 @@ export const INSIDE = {
     { id: 'south-west-wall', x: 0, y: 7.75, w: 3.65, h: 0.25 },
     { id: 'south-east-wall', x: 5.3, y: 7.75, w: 3.7, h: 0.25 },
     { id: 'mattress', x: 1.1, y: 1.35, w: 2.2, h: 1.55 },
-    { id: 'table', x: 5.8, y: 1.6, w: 1.25, h: 0.8 }
+    { id: 'table', x: 5.8, y: 4.25, w: 1.25, h: 0.8 },
+    { id:'crt', x:6.9,y:1.0,w:1.15,h:.75 },
+    { id:'sink',x:7.6,y:2.3,w:.7,h:1.25 },
+    { id:'crate',x:1.0,y:5.1,w:.7,h:.7 }
   ],
   spawn: { x: 4.5, y: 6.7 },
   exit: { x: 4.5, y: 7.2, radius: 0.85 },
