@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {contacts,messages} from '../src/phone.js';import {freshMarket} from '../src/market.js';import {OUTSIDE} from '../src/world.js';
+test('phone shows three contacts and current demand',()=>{const s=freshMarket();s.demand.jay=1;const list=contacts(s,OUTSIDE.landmarks);assert.equal(list.length,3);assert.equal(list.find(p=>p.name==='Jay').demand,1);});
+test('messages reflect hours and owned property',()=>{const s=freshMarket();assert.match(messages(s,false)[0].body,/Closed/);s.upgrades.garage=true;assert.ok(messages(s,true).some(m=>m.from==='GARAGE 04'));});
