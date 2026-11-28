@@ -176,7 +176,7 @@ function checkPrompt(){
   }else if(indoors && nearPoint(player,INSIDE.object)){
     promptLabel.innerHTML='<kbd>E</kbd> · CHECK THE RADIO';promptLabel.hidden=false;statusLabel.textContent='It still gets one station. Mostly weather.';
   }else if(!indoors && OUTSIDE.landmarks.some(p=>nearPoint(player,p))){
-    const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));promptLabel.textContent=p.id==='mart'?'E · BUY '+PRODUCTS[product()].name+' (promptLabel.hidden=false;statusLabel.textContent=p.message;
+    const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));const item=product();promptLabel.textContent=p.id==='mart'?'E · BUY '+PRODUCTS[item].name+' ($'+PRODUCTS[item].cost+' each)':Object.hasOwn(CUSTOMERS,p.id)?'E · SELL '+PRODUCTS[item].name+' ($'+CUSTOMERS[p.id].prices[item]+') · '+ledger.demand[p.id]+' left':'E · CHECK '+p.name;promptLabel.hidden=false;statusLabel.textContent=p.message;
   }else{
     promptLabel.hidden=true;statusLabel.textContent=indoors?'A roof, four walls, and a radio that owes you nothing.':'Look around. Your place is the one with the busted light.';
   }
@@ -186,6 +186,8 @@ function interact(){
     indoors=true;player.x=INSIDE.spawn.x;player.y=INSIDE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='APARTMENT 2B';statusLabel.textContent='Welcome home. Try the radio.';
   }else if(indoors && nearPoint(player,INSIDE.exit)){
     indoors=false;player.x=OUTSIDE.spawn.x;player.y=OUTSIDE.spawn.y;camera={x:player.x,y:player.y};placeLabel.textContent='BELL STREET';statusLabel.textContent='Back on the block.';
+  }else if(indoors && nearPoint(player,{x:3.6,y:2.2,radius:.9})){
+    const result=transact(ledger,'rest');ledger=result.state;if(result.ok)updateLedger(true);toastLabel.textContent=result.message;toastLabel.classList.add('on');toastTimer=2.4;
   }else if(indoors && nearPoint(player,INSIDE.object)){
     toastLabel.textContent='Static. Then a forecast for somewhere with a better roof.';toastLabel.classList.add('on');toastTimer=2.4;
   }else if(!indoors){const p=OUTSIDE.landmarks.find(p=>nearPoint(player,p));if(p){let message=p.message;if(p.id==='mart'||Object.hasOwn(CUSTOMERS,p.id)){const result=transact(ledger,p.id==='mart'?'buy':'sell',product(),p.id);ledger=result.state;message=result.message;if(result.ok)updateLedger(true);}toastLabel.textContent=message;toastLabel.classList.add('on');toastTimer=2.4;}}
